@@ -1,0 +1,163 @@
+<!-- Author : Mathis Hernandez (xhernam00, 295585) -->
+<!-- XAML View of the form to edit a vehicle -->
+<UserControl x:Class="AutoFolio.Views.VehicleEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <UserControl.Resources>
+        <Style x:Key="EditorInput" TargetType="TextBox">
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="EditorLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="18,14">
+        <StackPanel Visibility="{Binding IsVisible, Converter={StaticResource BoolToVis}}">
+            <Grid Margin="0,0,0,10">
+                <TextBlock Text="EDITING A VEHICLE" Foreground="White" FontSize="16" FontWeight="Black" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Button Content="X" Command="{Binding CloseEditorCommand}" HorizontalAlignment="Right" Width="22" Height="22"
+                        Background="Transparent" Foreground="#DCDCDC" BorderThickness="0" FontWeight="Bold" Cursor="Hand" />
+            </Grid>
+
+            <!-- Box to upload or change the car picture -->
+            <Border Height="92" Background="#4A4A4A" CornerRadius="8" Margin="0,0,0,6" ClipToBounds="True" Cursor="Hand">
+                <Border.InputBindings>
+                    <MouseBinding MouseAction="LeftClick" Command="{Binding UploadImageCommand}" />
+                </Border.InputBindings>
+                <Grid>
+                    <Image Source="{Binding EditImagePath}" Stretch="UniformToFill" Visibility="{Binding HasEditImage, Converter={StaticResource BoolToVis}}" />
+                    <TextBlock Text="Upload an image" Foreground="#EBEBEB" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding HasNoEditImage, Converter={StaticResource BoolToVis}}" />
+                </Grid>
+            </Border>
+
+            <!-- Remove image button (greyed out if there is no image yet) -->
+            <Button Content="Remove image" Command="{Binding RemoveImageCommand}" IsEnabled="{Binding HasEditImage}"
+                    Width="120" Height="22" Margin="0,0,0,10" FontSize="10.5" FontWeight="SemiBold" Cursor="Hand">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bdr" Background="#C90D0D" CornerRadius="11">
+                            <TextBlock x:Name="txt" Text="{TemplateBinding Content}" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bdr" Property="Background" Value="#585858" />
+                                <Setter TargetName="txt" Property="Foreground" Value="#8E8E8E" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+
+            <TextBlock Text="Information on the vehicle" Foreground="#CCCCCC" FontSize="12" HorizontalAlignment="Center" Margin="0,0,0,8" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="62" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="30" />
+                    <RowDefinition Height="30" />
+                    <RowDefinition Height="30" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Brand :" Style="{StaticResource EditorLabel}" />
+                <Grid Grid.Row="0" Grid.Column="1" Height="24">
+                    <ComboBox ItemsSource="{Binding BrandCountries.Keys}" SelectedItem="{Binding EditBrand}" HorizontalContentAlignment="Left" VerticalContentAlignment="Center" />
+                    <TextBlock Text="Select a brand" Foreground="#444444" FontSize="11" VerticalAlignment="Center" Margin="8,0,24,0" IsHitTestVisible="False"
+                               Visibility="{Binding ShowBrandPlaceholder, Converter={StaticResource BoolToVis}}" />
+                </Grid>
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Model :" Style="{StaticResource EditorLabel}" />
+                <Grid Grid.Row="1" Grid.Column="1" Height="24">
+                    <Border Background="#CCCCCC" CornerRadius="10">
+                        <TextBox Text="{Binding EditModel, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource EditorInput}" />
+                    </Border>
+                    <TextBlock Text="Enter the model" Foreground="#444444" FontSize="11" VerticalAlignment="Center" Margin="8,0,24,0" IsHitTestVisible="False"
+                               Visibility="{Binding ShowModelPlaceholder, Converter={StaticResource BoolToVis}}" />
+                </Grid>
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="Year :" Style="{StaticResource EditorLabel}" />
+                <Grid Grid.Row="2" Grid.Column="1" Height="24">
+                    <ComboBox IsEditable="True" IsTextSearchEnabled="False"
+                              ItemsSource="{Binding YearOptions}"
+                              Text="{Binding EditYear, UpdateSourceTrigger=PropertyChanged}"
+                              HorizontalContentAlignment="Left" VerticalContentAlignment="Center" />
+                    <TextBlock Text="Select the year" Foreground="#444444" FontSize="11" VerticalAlignment="Center" Margin="8,0,24,0" IsHitTestVisible="False"
+                               Visibility="{Binding ShowYearPlaceholder, Converter={StaticResource BoolToVis}}" />
+                </Grid>
+
+                <!-- Error message if the year is invalid -->
+                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding YearErrorMessage}" Foreground="#FF9999" FontSize="10"
+                           TextWrapping="Wrap" Margin="2,2,0,2" Visibility="{Binding HasYearError, Converter={StaticResource BoolToVis}}" />
+            </Grid>
+
+            <TextBlock Text="Information on the picture" Foreground="#CCCCCC" FontSize="12" HorizontalAlignment="Center" Margin="0,10,0,8" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="62" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="30" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="30" />
+                    <RowDefinition Height="30" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Date :" Style="{StaticResource EditorLabel}" />
+                <DatePicker Grid.Row="0" Grid.Column="1" xml:lang="en-GB" SelectedDate="{Binding EditSpotDate}" Height="24" VerticalContentAlignment="Center" />
+
+                <!-- Error message if the photo date is invalid -->
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DateErrorMessage}" Foreground="#FF9999" FontSize="10"
+                           TextWrapping="Wrap" Margin="2,2,0,2" Visibility="{Binding HasDateError, Converter={StaticResource BoolToVis}}" />
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="Country :" Style="{StaticResource EditorLabel}" />
+                <Grid Grid.Row="2" Grid.Column="1" Height="24">
+                    <ComboBox ItemsSource="{Binding CountryOptions}" SelectedItem="{Binding EditCountry}" HorizontalContentAlignment="Left" VerticalContentAlignment="Center" />
+                    <TextBlock Text="Select a country" Foreground="#444444" FontSize="11" VerticalAlignment="Center" Margin="8,0,24,0" IsHitTestVisible="False"
+                               Visibility="{Binding ShowCountryPlaceholder, Converter={StaticResource BoolToVis}}" />
+                </Grid>
+
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="City :" Style="{StaticResource EditorLabel}" />
+                <Grid Grid.Row="3" Grid.Column="1" Height="24">
+                    <Border Background="#CCCCCC" CornerRadius="10">
+                        <TextBox Text="{Binding EditCity, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource EditorInput}" />
+                    </Border>
+                    <TextBlock Text="Enter the city" Foreground="#444444" FontSize="11" VerticalAlignment="Center" Margin="8,0,24,0" IsHitTestVisible="False"
+                               Visibility="{Binding ShowCityPlaceholder, Converter={StaticResource BoolToVis}}" />
+                </Grid>
+            </Grid>
+
+            <TextBlock Text="Description (context, free text)" Foreground="#CCCCCC" FontSize="12" HorizontalAlignment="Center" Margin="0,10,0,6" />
+            <Border Background="#9A9A9A" CornerRadius="6" Height="74">
+                <TextBox Text="{Binding EditDescription, UpdateSourceTrigger=PropertyChanged}" Background="Transparent" BorderThickness="0"
+                         Padding="8,6" TextWrapping="Wrap" AcceptsReturn="False" VerticalScrollBarVisibility="Auto" />
+            </Border>
+
+            <!-- Duplicate the current vehicle to quickly create a similar entry -->
+            <Button Content="DUPLICATE VEHICLE" Command="{Binding DuplicateVehicleCommand}"
+                    Height="28" Margin="0,12,0,0" FontSize="11" FontWeight="Bold" Cursor="Hand">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="#0D14C9" CornerRadius="12">
+                            <TextBlock Text="{TemplateBinding Content}" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
