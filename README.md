@@ -6,7 +6,7 @@
 
 Windows desktop application built with **C# / WPF (.NET 8)** following the **MVVM** architecture, designed to manage a portfolio of photographed vehicles (car spotting).
 
-<p align="center"> <img src=autofolio_interface.png alt="AutoFolio Interface Screenshot" width="60%"> </p>
+<p align="center"> <img src=autofolio_interface.png alt="AutoFolio Interface Screenshot" width="90%"> </p>
 
 ---
 
